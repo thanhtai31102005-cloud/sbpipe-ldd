@@ -1,0 +1,40 @@
+==========================================
+sbpipe automated test run
+Date     : Tue Dec 22 10:32:43 UTC 2026
+Kernel   : Linux uetsys 7.0.14-ldd #1 SMP PREEMPT_DYNAMIC Tue Dec 22 17:14:01 +07 2026 x86_64 x86_64 x86_64 GNU/Linux
+CPUs     : 2
+Debug    : CONFIG_SMP=y CONFIG_PROVE_LOCKING=y CONFIG_DEBUG_SPINLOCK=y CONFIG_DEBUG_MUTEXES=y CONFIG_LOCKDEP=y CONFIG_DEBUG_ATOMIC_SLEEP=y 
+Module   : sbpipe.ko
+Stress   : 60s
+==========================================
+[STEP] Loading module sbpipe.ko...
+[PASS] INIT: /dev/sbpipe0 and /dev/sbpipe1 created
+=== sbpipe test suite (stress=60s, capacity=4096) ===
+[PASS] TC01: Two independent devices (/dev/sbpipe0, /dev/sbpipe1)
+[PASS] TC02: stream_open() makes lseek() return -ESPIPE
+[PASS] TC03: Basic FIFO read/write & consumption
+[PASS] TC04: read() sleeps when empty and wakes on write (elapsed=0.202s, n=13)
+[PASS] TC05: read() returns 0 (EOF) when empty and no writers (n1=0, n2=0, dt=0.153s)
+[PASS] TC06: write() stores max available bytes on partial space (cap=4096, w1=3996, w2=100 (exp 100))
+[PASS] TC07: write() sleeps when full and wakes when reader frees space (elapsed=0.206s, w=10)
+[PASS] TC08: Atomic write() <= 64B never interleaves (msgs=800/800, bad=0)
+[PASS] TC09: O_NONBLOCK returns -EAGAIN on empty read & full write
+[PASS] TC10: Signal interrupts sleeping read()/write() (-ERESTARTSYS/EINTR) (read=(-1,Interrupted system call) write=(-1,Interrupted system call))
+[PASS] TC11: Invalid user ptr returns -EFAULT and leaves buffer unchanged (w16=(-1,14) w128=(-1,14) r=(-1,14) preserved=yes)
+[PASS] TC12: poll() reports POLLIN when data and POLLOUT when space
+[INFO] TC14: running 4 writers + 4 readers for 60 seconds...
+[PASS] TC14: Stress test (4W+4R, every byte read exactly once) (written=41194471 read=41194471 missing=0 dup=0 corrupt=0 stop_err=0)
+=== SUMMARY: PASS=13 FAIL=0 ===
+[STEP] TC13: testing rmmod while device is open...
+[PASS] TC13a: rmmod refused while /dev/sbpipe0 is open
+[STEP] Unloading module sbpipe...
+[PASS] TC13b: rmmod unloaded cleanly and removed device nodes
+==========================================
+[STEP] TC15: Checking dmesg lines added during test...
+[    9.190141] sbpipe: loading out-of-tree module taints kernel.
+[    9.192045] sbpipe: registered 2 devices (major=247, minor=0..1, capacity=4096)
+[   72.180769] sbpipe: unregistered all devices
+------------------------------------------
+[PASS] TC15: dmesg is clean (no oops, BUG, or WARNING)
+==========================================
+OVERALL RESULT: PASS (exit 0)

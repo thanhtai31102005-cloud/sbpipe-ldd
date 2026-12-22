@@ -1,0 +1,26 @@
+==========================================
+sbpipe automated test run
+Date     : Tue Dec 22 10:33:46 UTC 2026
+Kernel   : Linux uetsys 7.0.14-ldd #1 SMP PREEMPT_DYNAMIC Tue Dec 22 17:14:01 +07 2026 x86_64 x86_64 x86_64 GNU/Linux
+CPUs     : 2
+Debug    : CONFIG_SMP=y CONFIG_PROVE_LOCKING=y CONFIG_DEBUG_SPINLOCK=y CONFIG_DEBUG_MUTEXES=y CONFIG_LOCKDEP=y CONFIG_DEBUG_ATOMIC_SLEEP=y 
+Module   : sbpipe_buggy.ko
+Stress   : 10s
+==========================================
+[STEP] Loading module sbpipe_buggy.ko...
+[PASS] INIT: /dev/sbpipe0 and /dev/sbpipe1 created
+=== sbpipe test suite (stress=10s, capacity=4096) ===
+[INFO] TC14: running 4 writers + 4 readers for 10 seconds...
+[FAIL] TC14: Stress test (4W+4R, every byte read exactly once) (written=10009955 read=4251745 missing=5758210 dup=6153865 corrupt=1 stop_err=0)
+=== SUMMARY: PASS=0 FAIL=1 ===
+[STEP] Unloading module sbpipe...
+[PASS] TC13b: rmmod unloaded cleanly and removed device nodes
+==========================================
+[STEP] TC15: Checking dmesg lines added during test...
+[   72.743590] sbpipe: LOADED IN BUGGY NO-LOCK MODE (for fault-detection testing ONLY)
+[   72.743596] sbpipe: registered 2 devices (major=247, minor=0..1, capacity=4096)
+[   83.331010] sbpipe: unregistered all devices
+------------------------------------------
+[PASS] TC15: dmesg is clean (no oops, BUG, or WARNING)
+==========================================
+OVERALL RESULT: FAIL (exit 1)
